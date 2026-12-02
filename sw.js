@@ -1,5 +1,5 @@
 // Cache hors ligne de l'appli Comptage prémix
-const CACHE = 'premix-v8';
+const CACHE = 'premix-v9';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './fonts/cormorant-sc-600.woff2', './fonts/cormorant-garamond-600.woff2', './fonts/jost.woff2'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
