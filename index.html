@@ -135,14 +135,19 @@ select.in{-webkit-appearance:none;appearance:none;min-height:48px;border-radius:
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:1px;background:var(--line);border:1px solid var(--line-strong);border-radius:var(--r);overflow:hidden}
 .seg button{min-height:56px;border:0;background:var(--surface);font-weight:600;font-size:17px;color:var(--muted);transition:background-color var(--dur) var(--ease),color var(--dur) var(--ease)}
 .seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
-.rline{display:grid;grid-template-columns:1fr 92px 48px;gap:8px;align-items:center;margin-top:8px}
-.rline input[data-f$=".cl"]{text-align:right;font-family:var(--font-num);font-size:22px;font-weight:600;padding-right:12px}
-.rhead{display:grid;grid-template-columns:1fr 92px 48px;gap:8px;margin-top:14px}
+.seg.wrap{grid-auto-flow:row;grid-template-columns:repeat(auto-fit,minmax(96px,1fr))}
+.rline{display:grid;grid-template-columns:1fr 108px 48px;gap:8px;align-items:center;margin-top:8px}
+.rline input[data-f$=".cl"]{text-align:right;font-family:var(--font-num);font-size:22px;font-weight:600;padding-right:38px}
+.unit{position:relative}
+.unit span{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:15px;pointer-events:none}
+.rhead{display:grid;grid-template-columns:1fr 108px 48px;gap:8px;margin-top:14px}
 .rhead span{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
-.rhead span:nth-child(2){text-align:right;padding-right:12px}
+.rhead span:nth-child(2){text-align:right;padding-right:38px}
+input.in[aria-invalid="true"]{border-color:var(--danger);box-shadow:0 0 0 1px var(--danger)}
 .check{display:flex;gap:10px;align-items:flex-start;margin-top:16px;padding:14px;border:1px solid var(--line);border-radius:var(--r);background:var(--sunk);font-size:15px;font-weight:500;line-height:1.4}
 .check svg.i{width:20px;height:20px;margin-top:1px}
 .check.err{color:var(--danger);border-color:var(--danger-line)}
+.check.warn{color:var(--warn);border-color:rgba(232,196,106,.45)}
 .check.ok{color:var(--ok)}
 .check.info{color:var(--muted)}
 .check b{font-family:var(--font-num);font-size:19px;font-weight:600;color:var(--text)}
@@ -165,14 +170,37 @@ select.in{-webkit-appearance:none;appearance:none;min-height:48px;border-radius:
 .stepper button{height:76px;border:0;background:var(--surface);color:var(--text);display:grid;place-items:center;transition:background-color 90ms var(--ease)}
 .stepper button svg.i{width:30px;height:30px;stroke-width:2}
 .stepper button:active:not(:disabled),.tenths button:active{background:var(--surface2)}
-.stepper button:disabled{color:var(--faint);opacity:.45;cursor:default}
+.stepper button:disabled{color:var(--faint);cursor:default}
+.stepper button:disabled svg.i{opacity:.35}
 .stepper .val{background:var(--sunk);font-family:var(--font-num);font-size:50px;font-weight:600;line-height:1}
 .tenths{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line-strong);border-radius:var(--r);overflow:hidden}
 .tenths button{height:64px;border:0;background:var(--surface);font-family:var(--font-num);font-size:26px;font-weight:600;color:var(--text);transition:background-color 90ms var(--ease),color 90ms var(--ease)}
-.tenths button.none{font-family:var(--font);font-size:13px;letter-spacing:.06em;text-transform:uppercase}
 .tenths button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
 .navbar{display:flex;gap:10px;margin-top:24px}
 .navbar .btn{margin-top:0}
+.zone-new{color:var(--accent);font-weight:600}
+.warn-t{color:var(--warn)}
+/* Comptage en plein écran : sans barre d'onglets, Précédent / Suivant collés en bas */
+body.counting{padding-bottom:env(safe-area-inset-bottom)}
+body.counting nav.tabs{display:none}
+body.counting .navbar{position:sticky;bottom:env(safe-area-inset-bottom);z-index:4;margin-top:16px;padding:10px 0;background:var(--bg) var(--felt)}
+body.counting .toast{top:auto;bottom:calc(96px + env(safe-area-inset-bottom))}
+@media (max-height:720px){
+  body.counting main{padding-top:12px}
+  body.counting .progress{margin-bottom:8px}
+  body.counting .count-name{font-size:28px;margin:4px 0 2px}
+  body.counting .total{margin:8px 0 0;padding:8px 14px;gap:14px}
+  body.counting .total svg.bottle{width:38px;height:68px}
+  body.counting .total .big{font-size:48px}
+  body.counting .total .calc{margin-top:4px}
+  body.counting main .card{padding:10px 0 0}
+  body.counting .eyebrow{margin-bottom:6px}
+  body.counting .stepper button{height:58px}
+  body.counting .stepper .val{font-size:40px}
+  body.counting .tenths button{height:50px;font-size:23px}
+  body.counting .navbar{margin-top:8px;padding:8px 0}
+  body.counting .navbar + .btn.ghost{min-height:44px;margin-top:0}
+}
 .navbar .btn:first-child{flex:0 0 38%}
 .warnline{display:flex;gap:8px;align-items:center;justify-content:center;color:var(--warn);font-size:15px;margin-top:10px}
 .warnline svg.i{width:18px;height:18px}
@@ -192,9 +220,9 @@ table.t th{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:va
 
 /* Glisser pour réordonner */
 .handle{flex:0 0 auto;width:48px;height:52px;display:grid;place-items:center;color:var(--accent);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;margin-right:-8px}
-#plist li{position:relative;transition:transform .15s var(--ease)}
-#plist li.drag{transition:none;z-index:3;box-shadow:0 12px 28px rgba(0,0,0,.45);background:var(--surface2);border-radius:var(--r)}
-#plist .grow.tap{align-self:stretch;display:flex;flex-direction:column;justify-content:center;border-radius:var(--r)}
+.plist li{position:relative;transition:transform .15s var(--ease)}
+.plist li.drag{transition:none;z-index:3;box-shadow:0 12px 28px rgba(0,0,0,.45);background:var(--surface2);border-radius:var(--r)}
+.plist .grow.tap{align-self:stretch;display:flex;flex-direction:column;justify-content:center;border-radius:var(--r)}
 
 /* Zones */
 .zone .row .in{flex:1;min-width:0}
@@ -207,7 +235,7 @@ table.t th{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:va
   padding:24px var(--gut-r) calc(16px + env(safe-area-inset-bottom)) var(--gut);box-shadow:0 -12px 40px rgba(0,0,0,.4);animation:rise 220ms var(--ease)}
 .modal h3{margin:0 0 8px;font-family:var(--font-num);font-weight:600;font-size:28px;line-height:1.1;text-wrap:balance}
 .modal p{margin:0 0 8px}
-.toast{position:fixed;left:16px;right:16px;max-width:480px;margin:0 auto;top:calc(10px + env(safe-area-inset-top));z-index:30;background:var(--cta);color:var(--accent-ink);padding:14px 16px;border-radius:var(--r);font-weight:600;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.45);animation:drop 200ms var(--ease)}
+.toast{position:fixed;left:16px;right:16px;max-width:480px;margin:0 auto;top:calc(10px + env(safe-area-inset-top));z-index:30;background:var(--surface2);border:1px solid var(--line-strong);color:var(--text);padding:14px 16px;border-radius:var(--r);font-weight:600;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.45);animation:drop 200ms var(--ease)}
 @keyframes fade{from{opacity:0}}
 @keyframes rise{from{transform:translateY(24px);opacity:.4}}
 @keyframes drop{from{transform:translateY(-12px);opacity:0}}
@@ -216,7 +244,7 @@ table.t th{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:va
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important}
   .btn:active,.ibtn:active{transform:none!important}
-  .progress .bar i,#plist li{transition:none}
+  .progress .bar i,.plist li{transition:none}
 }
 @media (max-width:350px){
   .count-name{font-size:34px}
@@ -231,8 +259,9 @@ table.t th{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:va
 (function(){
 "use strict";
 /* ---------- Stockage local (IndexedDB, repli localStorage) ---------- */
-var DBN='premix-mvp', ST='kv', KEY='state';
-function openDb(){return new Promise(function(res,rej){
+var DBN='premix-mvp', ST='kv', KEY='state', DBP=null;
+/* Une seule connexion, réutilisée à chaque sauvegarde */
+function openDb(){if(DBP)return DBP;return DBP=new Promise(function(res,rej){
   if(!window.indexedDB) return rej(new Error('no idb'));
   var r=indexedDB.open(DBN,1);
   r.onupgradeneeded=function(){r.result.createObjectStore(ST)};
@@ -243,7 +272,7 @@ function idbGet(){return openDb().then(function(db){return new Promise(function(
 function idbPut(v){return openDb().then(function(db){return new Promise(function(res,rej){
   var t=db.transaction(ST,'readwrite'); t.objectStore(ST).put(v,KEY); t.oncomplete=function(){res()}; t.onerror=function(){rej(t.error)};});});}
 
-function fresh(){return {v:1, carte:{nom:'Carte actuelle', depuis:today()}, zones:['Bar','Frigo','Réserve'], premix:[], anciens:[], inventaire:null, dernier:null, theme:'dark'};}
+function fresh(){return {v:1, carte:{nom:'Carte actuelle', depuis:today()}, zones:['Bar','Frigo','Réserve'], premix:[], anciens:[], inventaire:null, clotures:[]};}
 var S=fresh();
 function save(){
   var snap=JSON.parse(JSON.stringify(S));
@@ -259,6 +288,10 @@ function load(){
 
 /* Recette ramenée à une bouteille (anciennes données avec volume de batch) */
 function migrate(st){
+  /* Historique des clôtures (avant : un seul inventaire gardé dans « dernier ») */
+  if(!Array.isArray(st.clotures)) st.clotures=[];
+  if(st.dernier && !st.clotures.length) st.clotures=[st.dernier];
+  delete st.dernier; delete st.theme;
   if(!Array.isArray(st.zones)||!st.zones.length) st.zones=['Bar','Frigo','Réserve'];
   st.premix.forEach(function(p){ if(st.zones.indexOf(p.zone)<0) p.zone=st.zones[0]; });
   st.premix.concat(st.anciens).forEach(function(p){
@@ -284,14 +317,21 @@ function fmt(n){return r1(n).toLocaleString('fr-FR',{maximumFractionDigits:1})}
 function fmtCsv(n){return r1(n).toFixed(1).replace('.',',')}
 function dateFr(iso){var d=new Date(iso);return d.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric'})+' '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}
 function recetteTotal(p){return (p.recette||[]).reduce(function(a,l){return a+num(l.cl)},0)}
-function volume(p,c){ if(!c) return 0; return p.contenant*(c.pleins*10+c.dixiemes)/10; }
+/* « le 2 décembre à 10 h 30 » (l'année seulement si ce n'est pas l'année en cours) */
+function dateLong(iso){var d=new Date(iso), y=d.getFullYear()!==new Date().getFullYear();
+  return d.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:y?'numeric':undefined}).replace(/ /g,'\u00a0')+' à '+d.getHours()+'\u00a0h\u00a0'+String(d.getMinutes()).padStart(2,'0');}
+/* dixiemes null = entamée pas encore saisie, comptée à 0 */
+function volume(p,c){ if(!c) return 0; return p.contenant*(c.pleins*10+(c.dixiemes||0))/10; }
+/* « 3,4 bouteilles de 75 cL » : une seule écriture partout */
+function formule(pleins,dix,cont){var b=pleins+(dix||0)/10; return fmt(b)+'\u00a0bouteille'+(b>1?'s':'')+' de '+cont+'\u00a0cL';}
+function detailLigne(l){return l.compte? formule(l.pleins,l.dixiemes,l.contenant)+(l.dixiemes==null?' · <span class="warn-t">entamée non saisie</span>':'') : 'Non compté';}
 
 /* Calcul d'un inventaire : lignes par prémix + totaux par produit de base */
 function calc(premixList, comptages){
   var lignes=[], prod={};
   premixList.forEach(function(p){
     var c=comptages[p.id], v=volume(p,c);
-    lignes.push({nom:p.nom, contenant:p.contenant, pleins:c?c.pleins:0, dixiemes:c?c.dixiemes:0, volume:v, compte:!!c});
+    lignes.push({nom:p.nom, contenant:p.contenant, pleins:c?c.pleins:0, dixiemes:c?(c.dixiemes==null?null:c.dixiemes):0, volume:v, compte:!!c});
     if(v>0 && p.contenant>0){
       (p.recette||[]).forEach(function(l){
         var k=(l.produit||'').trim(); if(!k) return;
@@ -308,12 +348,21 @@ function calc(premixList, comptages){
 /* ---------- Vue ---------- */
 var V={tab:'inv', screen:'home', idx:0, draft:null, editId:null};
 var app=document.getElementById('app');
+/* Annonces pour les lecteurs d'écran (zone persistante, hors du rendu) */
+var LIVE=document.createElement('div'); LIVE.className='vh'; LIVE.setAttribute('role','status'); LIVE.setAttribute('aria-live','polite'); document.body.appendChild(LIVE);
+function announce(t){LIVE.textContent=''; setTimeout(function(){LIVE.textContent=t},60)}
+function announceCount(){var p=countList()[V.idx], c=S.inventaire&&p&&S.inventaire.comptages[p.id]; if(p) announce(p.nom+' : '+fmt(volume(p,c))+' centilitres')}
+/* Quitter une édition non enregistrée demande confirmation */
+function leaveEdit(go){
+  if(!(V.draft&&V.dirty)) return go();
+  modal('Abandonner les modifications ?','Le prémix « '+esc(V.draft.nom||'sans nom')+' » n’est pas enregistré.',[{label:'Abandonner',v:1,cls:'danger'},{label:'Continuer l’édition',v:0,cls:'primary'}]).then(function(ok){if(ok){V.dirty=false;go()}});
+}
 
 /* Icônes dessinées, trait unique 1,75 */
 var P={
   inv:'<path d="M9 3h6M10 3v4l-3 4v9a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-9l-3-4V3"/><path d="M7 14h10"/>',
   premix:'<path d="M4 6h16M4 12h16M4 18h10"/>',
-  set:'<path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/>',
+  set:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
   back:'<path d="M15 5l-7 7 7 7"/>',
   next:'<path d="M9 5l7 7-7 7"/>',
   up:'<path d="M6 15l6-6 6 6"/>',
@@ -343,24 +392,32 @@ function bottleSvg(d){
 function render(){
   
   var title='', body='';
-  if(V.tab==='inv'){
+  if(V.screen==='done' && S.clotures[V.doneIdx||0]) {title='Inventaire clôturé'; body=vDone();}
+  else if(V.screen==='zones' && V.tab!=='set') {title='Zones'; body=vZones();}
+  else if(V.tab==='inv'){
     if(V.screen==='count' && S.inventaire) {title='Comptage'; body=vCount();}
     else if(V.screen==='recap' && S.inventaire) {title='Récapitulatif'; body=vRecap();}
-    else if(V.screen==='done' && S.dernier) {title='Inventaire clôturé'; body=vDone();}
-    else if(V.screen==='zones') {title='Zones'; body=vZones();}
     else {V.screen='home'; title=S.carte.nom; body=vInvHome();}
   } else if(V.tab==='premix'){
     if(V.screen==='edit' && V.draft) {title=V.editId?'Modifier le prémix':'Nouveau prémix'; body=vEdit();}
     else if(V.screen==='anciens') {title='Anciens prémix'; body=vAnciens();}
     else {V.screen='home'; title='Prémix de la carte'; body=vPremixHome();}
   } else {
-    title='Export et sauvegarde'; body=vSettings();
+    V.screen='home'; title='Historique et sauvegarde'; body=vSettings();
   }
+  /* Garder le focus clavier sur le même contrôle après le nouveau rendu */
+  var ae=document.activeElement, key=null;
+  if(ae&&ae!==document.body&&app.contains(ae)){
+    if(ae.id) key='#'+CSS.escape(ae.id);
+    else if(ae.dataset&&ae.dataset.a) key='[data-a="'+ae.dataset.a+'"]'+(ae.dataset.v!=null?'[data-v="'+CSS.escape(ae.dataset.v)+'"]':'');
+  }
+  document.body.classList.toggle('counting', V.tab==='inv'&&V.screen==='count'&&!!S.inventaire&&S.premix.length>0);
   var back = (V.screen!=='home') ? '<button class="ibtn back" data-a="back" aria-label="Retour">'+ic('back')+'</button>' : '';
   app.innerHTML='<header class="top">'+back+'<h1>'+esc(title)+'</h1></header><main>'+body+'</main>'+
     '<nav class="tabs" aria-label="Sections">'+
-      tabBtn('inv','Inventaire')+tabBtn('premix','Prémix')+tabBtn('set','Export')+
+      tabBtn('inv','Inventaire')+tabBtn('premix','Prémix')+tabBtn('set','Historique')+
     '</nav>';
+  if(key){var n=app.querySelector(key); if(n&&!n.disabled) n.focus({preventScroll:true});}
 }
 function tabBtn(k,l){return '<button data-a="tab" data-v="'+k+'"'+(V.tab===k?' aria-current="page"':'')+'>'+ic(k)+l+'</button>'}
 
@@ -371,7 +428,7 @@ function vInvHome(){
   var n=S.premix.length, h='';
   if(S.inventaire){
     var done=S.premix.filter(function(p){return S.inventaire.comptages[p.id]}).length;
-    h+='<div class="card"><div class="pill warn open">En cours</div><h2 style="margin-top:12px">Inventaire ouvert le '+esc(dateFr(S.inventaire.ouvertLe))+'</h2>'+
+    h+='<div class="card"><div class="pill warn open">En cours</div><h2 style="margin-top:12px">Inventaire ouvert le '+esc(dateLong(S.inventaire.ouvertLe))+'</h2>'+
        '<div class="progress" style="margin:14px 0 0"><div class="bar"><i style="width:'+(n?Math.round(done/n*100):0)+'%"></i></div><div class="n">'+done+' / '+n+' prémix comptés</div></div>'+
        (n?'<button class="btn primary" data-a="resume">Reprendre le comptage'+ic('next')+'</button>':'')+
        '<button class="btn" data-a="recap">Voir le récapitulatif</button></div>';
@@ -381,10 +438,18 @@ function vInvHome(){
        (n?'':'<p class="note">Vous pouvez clôturer un inventaire à zéro, ou ajouter vos prémix dans l’onglet Prémix.</p>')+'</div>';
   }
   h+='<div class="card"><p class="eyebrow">Zones, dans l’ordre du comptage</p><div style="font-weight:600">'+S.zones.map(function(z){var k=S.premix.filter(function(p){return p.zone===z}).length;return esc(z)+' <span class="muted" style="font-weight:400">('+k+')</span>'}).join('<span class="muted"> · </span>')+'</div><button class="btn" data-a="zones">Modifier les zones</button></div>';
-  if(S.dernier){
-    h+='<div class="card" style="padding-bottom:0"><p class="eyebrow" style="margin-bottom:0">Dernier inventaire clôturé</p><ul class="list"><li class="tap" data-a="showDone" role="button" tabindex="0"><div class="grow"><div class="t">'+esc(dateFr(S.dernier.closLe))+'</div><div class="sub">'+esc(S.dernier.carte)+' · voir et exporter</div></div><span class="chev">'+ic('next')+'</span></li></ul></div>';
+  if(S.clotures.length){
+    h+='<div class="card" style="padding-bottom:0"><p class="eyebrow" style="margin-bottom:0">Inventaires clôturés</p>'+histList(3)+
+       (S.clotures.length>3?'<button class="btn ghost" data-a="tab" data-v="set">Tout l’historique ('+S.clotures.length+')</button>':'')+'</div>';
   }
   return h;
+}
+/* Historique des clôtures, la plus récente en premier ; chaque ligne ouvre l'inventaire et son CSV */
+function histList(max){
+  return '<ul class="list">'+S.clotures.slice(0,max).map(function(d,i){
+    var tot=d.lignes.reduce(function(a,l){return a+l.volume},0);
+    return '<li class="tap" data-a="showDone" data-v="'+i+'" role="button" tabindex="0"><div class="grow"><div class="t">'+esc(dateLong(d.closLe))+'</div><div class="sub">'+esc(d.carte)+' · '+plural(d.lignes.length,'prémix','prémix')+' · '+fmt(tot)+'\u00a0cL</div></div><span class="chev">'+ic('next')+'</span></li>';
+  }).join('')+'</ul>';
 }
 
 
@@ -409,16 +474,18 @@ function vZones(){
 function vCount(){
   var list=countList(); if(!list.length){V.screen='recap';return vRecap();}
   if(V.idx>=list.length) V.idx=list.length-1; if(V.idx<0) V.idx=0;
-  var p=list[V.idx], c=S.inventaire.comptages[p.id]||{pleins:0,dixiemes:0}, counted=!!S.inventaire.comptages[p.id];
-  var t='';
+  /* Non compté : aucune case allumée ; dixiemes null = entamée pas encore saisie */
+  var p=list[V.idx], counted=!!S.inventaire.comptages[p.id], c=S.inventaire.comptages[p.id]||{pleins:0,dixiemes:null};
+  var done=list.filter(function(x){return S.inventaire.comptages[x.id]}).length, newZone=V.idx>0&&list[V.idx-1].zone!==p.zone;
+  var t='<button data-a="tenth" data-v="0" aria-label="0 : pas de bouteille entamée" aria-pressed="'+(c.dixiemes===0)+'">0</button>';
   for(var i=1;i<=9;i++) t+='<button data-a="tenth" data-v="'+i+'" aria-pressed="'+(c.dixiemes===i)+'">0,'+i+'</button>';
-  t+='<button class="none" data-a="tenth" data-v="0" aria-pressed="'+(c.dixiemes===0)+'">Aucune</button>';
   var v=volume(p,c);
   var last=V.idx===list.length-1;
-  return '<div class="progress"><div class="bar" role="progressbar" aria-label="Progression" aria-valuemin="1" aria-valuemax="'+list.length+'" aria-valuenow="'+(V.idx+1)+'"><i style="width:'+Math.round((V.idx+1)/list.length*100)+'%"></i></div><div class="n">'+(V.idx+1)+' / '+list.length+'</div></div>'+
-    '<div class="count-head"><div class="count-meta">'+esc(p.zone)+' · bouteille '+p.contenant+' cL</div>'+(counted?'<span class="pill ok">Compté</span>':'<span class="pill warn open">À compter</span>')+'</div>'+
+  var detail=counted? formule(c.pleins,c.dixiemes,p.contenant)+(c.dixiemes==null?'<br><span class="warn-t">Entamée non saisie</span>':'') : 'Non compté : touchez 0 si vide';
+  return '<div class="progress"><div class="bar" role="progressbar" aria-label="Progression" aria-valuemin="1" aria-valuemax="'+list.length+'" aria-valuenow="'+(V.idx+1)+'"><i style="width:'+Math.round((V.idx+1)/list.length*100)+'%"></i></div><div class="n">Prémix '+(V.idx+1)+' sur '+list.length+' · '+done+' compté'+(done>1?'s':'')+'</div></div>'+
+    '<div class="count-head"><div class="count-meta">'+(newZone?'<span class="zone-new">'+esc(p.zone)+', nouvelle zone</span>':esc(p.zone))+' · bouteille '+p.contenant+'\u00a0cL</div>'+(counted?'<span class="pill ok">Compté</span>':'<span class="pill warn open">À compter</span>')+'</div>'+
     '<div class="count-name">'+esc(p.nom)+'</div>'+
-    '<div class="total" aria-live="polite">'+bottleSvg(c.dixiemes)+'<div><div class="big">'+fmt(v)+'<small>cL</small></div><div class="calc">'+c.pleins+(c.dixiemes?' + 0,'+c.dixiemes:'')+' × '+p.contenant+' cL</div></div></div>'+
+    '<div class="total">'+bottleSvg(c.dixiemes||0)+'<div><div class="big">'+fmt(v)+'<small>cL</small></div><div class="calc">'+detail+'</div></div></div>'+
     '<div class="card" style="border-top:0;padding-bottom:4px"><p class="eyebrow">Bouteilles pleines</p>'+
       '<div class="stepper"><button data-a="minus" aria-label="Une bouteille de moins" '+(c.pleins<=0?'disabled':'')+'>'+ic('minus')+'</button>'+
       '<button class="val" data-a="typePleins" aria-label="'+c.pleins+' bouteilles pleines, toucher pour saisir">'+c.pleins+'</button>'+
@@ -427,12 +494,12 @@ function vCount(){
     '</div>'+
     '<div class="card" style="border-top:0;padding-bottom:0"><p class="eyebrow">Dernière bouteille entamée</p><div class="tenths" role="group" aria-label="Dernière bouteille entamée, en dixièmes">'+t+'</div></div>'+
     '<div class="navbar"><button class="btn" data-a="prev" '+(V.idx===0?'disabled':'')+'>'+ic('back')+'Précédent</button>'+
-      '<button class="btn primary" data-a="next">'+(last?'Récapitulatif':'Suivant')+ic('next')+'</button></div>'+
+      '<button class="btn'+(counted?' primary':'')+'" data-a="next">'+(last?'Récapitulatif':(counted?'Suivant':'Passer'))+ic('next')+'</button></div>'+
     '<button class="btn ghost" data-a="recap">Voir la liste</button>';
 }
 function curCount(){
   var p=countList()[V.idx]; var m=S.inventaire.comptages;
-  if(!m[p.id]) m[p.id]={pleins:0,dixiemes:0};
+  if(!m[p.id]) m[p.id]={pleins:0,dixiemes:null}; /* entamée pas encore saisie */
   return m[p.id];
 }
 
@@ -441,19 +508,22 @@ function vRecap(){
   var r=calc(countList(),S.inventaire.comptages);
   var non=r.lignes.filter(function(l){return !l.compte}).length;
   var h='';
-  if(non) h+='<div class="check info lead" style="margin-top:0">'+ic('info')+'<span>'+non+' prémix non compté'+(non>1?'s':'')+' : '+(non>1?'ils seront comptés':'il sera compté')+' à 0 si vous clôturez.</span></div>';
+  if(non) h+='<div class="check warn lead" style="margin-top:0">'+ic('alert')+'<span>'+non+' prémix non compté'+(non>1?'s':'')+' : '+(non>1?'ils seront comptés':'il sera compté')+' à 0 si vous clôturez.</span></div>';
+  var ns=r.lignes.filter(function(l){return l.compte&&l.dixiemes==null}).length;
+  if(ns) h+='<div class="check warn lead" style="margin-top:0">'+ic('alert')+'<span>'+ns+' prémix sans bouteille entamée saisie : comptée'+(ns>1?'s':'')+' à 0.</span></div>';
   if(!S.premix.length) h+='<div class="check info lead" style="margin-top:0">'+ic('info')+'<span>Aucun prémix sur cette carte : l’inventaire sera clôturé à zéro.</span></div>';
   h+='<div class="card" style="padding-top:0"><p class="eyebrow">Prémix</p><ul class="list">';
   r.lignes.forEach(function(l,i){
     h+='<li class="tap" data-a="goto" data-v="'+i+'" role="button" tabindex="0"><div class="grow"><div class="t">'+esc(l.nom)+'</div><div class="sub">'+
-      (l.compte? plural(l.pleins,'pleine')+(l.dixiemes?' + 0,'+l.dixiemes:'')+' × '+l.contenant+' cL':'Non compté')+'</div></div>'+
+      detailLigne(l)+'</div></div>'+
       (l.compte?qty(l.volume):'<span class="pill warn open">À compter</span>')+'<span class="chev">'+ic('next')+'</span></li>';
   });
   if(!r.lignes.length) h+='<li class="muted">Aucun prémix</li>';
   h+='</ul></div>';
   h+=produitsTable(r.produits);
-  h+='<button class="btn primary" data-a="close">Clôturer l’inventaire</button>'+
-     '<button class="btn danger ghost" data-a="cancelInv">Abandonner cet inventaire</button>';
+  if(non&&S.premix.length) h+='<button class="btn primary" data-a="resume">'+(non>1?'Compter les '+non+' restants':'Compter le prémix restant')+'</button><button class="btn" data-a="close">Clôturer quand même</button>';
+  else h+='<button class="btn primary" data-a="close">Clôturer l’inventaire</button>';
+  h+='<button class="btn danger ghost" data-a="cancelInv">Abandonner cet inventaire</button>';
   return h;
 }
 function produitsTable(produits){
@@ -466,13 +536,14 @@ function produitsTable(produits){
 
 /* ----- Inventaire clôturé ----- */
 function vDone(){
-  var d=S.dernier, tot=d.lignes.reduce(function(a,l){return a+l.volume},0);
+  var i=V.doneIdx||0, d=S.clotures[i], tot=d.lignes.reduce(function(a,l){return a+l.volume},0);
   return '<div class="card"><div class="pill ok">Clôturé</div><h2 style="margin-top:12px">'+esc(d.carte)+'</h2>'+
-    '<div class="muted">'+esc(dateFr(d.closLe))+' · '+d.lignes.length+' prémix · '+fmt(tot)+' cL de prémix</div>'+
-    '<button class="btn primary" data-a="csv">'+ic('file')+'Exporter le CSV</button>'+
+    '<div class="muted">Le '+esc(dateLong(d.closLe))+' · '+plural(d.lignes.length,'prémix','prémix')+' · '+fmt(tot)+'\u00a0cL de prémix</div>'+
+    '<button class="btn primary" data-a="csv" data-v="'+i+'">'+ic('file')+'Exporter le CSV</button>'+
+    '<button class="btn" data-a="backup">'+ic('save')+'Enregistrer une sauvegarde</button>'+
     '<p class="note">Gardez le CSV à chaque clôture : les données ne vivent que sur ce téléphone.</p></div>'+
     produitsTable(d.produits)+
-    '<div class="card"><p class="eyebrow">Prémix comptés</p><ul class="list">'+d.lignes.map(function(l){return '<li><div class="grow"><div class="t">'+esc(l.nom)+'</div><div class="sub">'+(l.compte?l.pleins+' + 0,'+l.dixiemes+' × '+l.contenant+' cL':'Non compté (0)')+'</div></div>'+qty(l.volume)+'</li>'}).join('')+(d.lignes.length?'':'<li class="muted">Aucun prémix</li>')+'</ul></div>';
+    '<div class="card"><p class="eyebrow">Prémix comptés</p><ul class="list">'+d.lignes.map(function(l){return '<li><div class="grow"><div class="t">'+esc(l.nom)+'</div><div class="sub">'+detailLigne(l)+'</div></div>'+qty(l.volume)+'</li>'}).join('')+(d.lignes.length?'':'<li class="muted">Aucun prémix</li>')+'</ul></div>';
 }
 
 /* ----- Prémix : liste ----- */
@@ -483,13 +554,19 @@ function vPremixHome(){
   if(!S.premix.length){
     h+='<div class="card empty">'+ic('bottle').replace('class="i"','class="i glyph"')+'<div class="t1">Aucun prémix sur cette carte</div><p>Ajoutez-les dans l’ordre où ils sont rangés : c’est l’ordre du comptage.</p>'+(S.anciens.length?'<button class="btn" data-a="anciens">Reprendre un ancien prémix</button>':'')+'</div>';
   } else {
-    h+='<div class="card" style="padding-bottom:0"><div class="row" style="justify-content:space-between;align-items:baseline"><p class="eyebrow">'+plural(S.premix.length,'prémix','prémix')+'</p><p class="small muted" style="margin:0 0 10px">Glissez '+ic('grip').replace('class="i"','class="i" style="width:16px;height:16px;vertical-align:-3px;color:var(--accent)"')+' pour l’ordre du comptage</p></div><ul class="list" id="plist">';
-    S.premix.forEach(function(p,i){
-      var tot=recetteTotal(p), n=(p.recette||[]).length, bad=tot>p.contenant+0.001 || !n;
-      h+='<li data-i="'+i+'"><div class="grow tap" data-a="edit" data-v="'+p.id+'" role="button" tabindex="0"><div class="t">'+esc(p.nom)+'</div><div class="sub">'+p.contenant+' cL · '+plural(n,'ingrédient')+' · '+fmt(tot)+' / '+p.contenant+' cL'+(bad?'</div><div class="sub flag">Recette à vérifier':'')+'</div></div>'+
-        '<span class="handle" aria-label="Déplacer '+esc(p.nom)+' (glisser, ou flèches haut et bas)" role="button" tabindex="0" data-i="'+i+'">'+ic('grip')+'</span></li>';
+    h+='<div class="card" style="padding-bottom:0"><p class="eyebrow">'+plural(S.premix.length,'prémix','prémix')+'</p><p class="small muted" style="margin:0">On compte zone par zone, dans l’ordre ci-dessous. Faites glisser la poignée '+ic('grip').replace('class="i"','class="i" style="width:16px;height:16px;vertical-align:-3px;color:var(--accent)"')+' pour changer l’ordre dans une zone.</p></div>';
+    /* Liste groupée par zone, dans l'ordre des zones ; data-i = place dans S.premix */
+    S.zones.forEach(function(z){
+      var items=[]; S.premix.forEach(function(p,i){if(p.zone===z) items.push([p,i])});
+      h+='<div class="card" style="padding-bottom:0"><h2>'+esc(z)+'</h2>';
+      if(!items.length){h+='<p class="note" style="margin:0 0 16px">Aucun prémix dans cette zone.</p></div>';return;}
+      h+='<ul class="list plist" data-zone="'+esc(z)+'">'+items.map(function(it){
+        var p=it[0], i=it[1], tot=recetteTotal(p), n=(p.recette||[]).length, bad=tot>p.contenant+0.001 || !n;
+        return '<li data-i="'+i+'"><div class="grow tap" data-a="edit" data-v="'+p.id+'" role="button" tabindex="0"><div class="t">'+esc(p.nom)+'</div><div class="sub">'+p.contenant+'\u00a0cL · '+plural(n,'ingrédient')+' · '+fmt(tot)+' / '+p.contenant+'\u00a0cL'+(bad?'</div><div class="sub flag">Recette à vérifier':'')+'</div></div>'+
+          '<span class="handle" aria-label="Déplacer '+esc(p.nom)+' dans la zone '+esc(z)+' (glisser, ou flèches haut et bas)" role="button" tabindex="0" data-i="'+i+'">'+ic('grip')+'</span></li>';
+      }).join('')+'</ul></div>';
     });
-    h+='</ul></div>';
+    h+='<button class="btn" data-a="zones">Modifier les zones</button>';
   }
   h+='<button class="btn primary" data-a="add">'+ic('plus')+'Ajouter un prémix</button>';
   h+='<button class="btn" data-a="anciens">Anciens prémix ('+S.anciens.length+')</button>';
@@ -502,27 +579,31 @@ function knownProducts(){
   return Object.keys(s).sort(function(a,b){return a.localeCompare(b,'fr')});
 }
 function vEdit(){
-  var d=V.draft;
-  var seg=[50,75,100].map(function(c){return '<button data-a="cont" data-v="'+c+'" aria-pressed="'+(d.contenant===c)+'">'+c+' cL</button>'}).join('');
+  var d=V.draft, inv=function(id){return V.errId===id?' aria-invalid="true" aria-describedby="err"':''};
+  var seg=[50,70,75,100].map(function(c){return '<button data-a="cont" data-v="'+c+'" aria-pressed="'+(d.contenant===c)+'">'+c+'\u00a0cL</button>'}).join('');
+  var zseg=S.zones.map(function(z,i){return '<button data-a="zoneP" data-v="'+i+'" aria-pressed="'+(d.zone===z)+'">'+esc(z)+'</button>'}).join('');
+  /* Libellés visibles « Produit » et « Quantité » ; le numéro de ligne reste lu par les lecteurs d'écran */
   var lines=d.recette.map(function(l,i){
-    return '<div class="rline"><input class="in" list="prods" placeholder="ex. Rhum blanc" aria-label="Produit '+(i+1)+'" data-f="r.'+i+'.produit" value="'+esc(l.produit)+'">'+
-      '<input class="in" inputmode="decimal" placeholder="0" aria-label="Quantité en cL, produit '+(i+1)+'" data-f="r.'+i+'.cl" value="'+esc(l.cl)+'">'+
+    return '<div class="rline"><span class="vh" id="n-'+i+'">, ingrédient '+(i+1)+'</span><input class="in" id="r-'+i+'-p" list="prods" placeholder="ex. Rhum blanc" aria-labelledby="h-prod n-'+i+'" data-f="r.'+i+'.produit" value="'+esc(l.produit)+'"'+inv('r-'+i+'-p')+'>'+
+      '<div class="unit"><input class="in" id="r-'+i+'-c" inputmode="decimal" placeholder="0" aria-labelledby="h-qte n-'+i+'" data-f="r.'+i+'.cl" value="'+esc(l.cl)+'"'+inv('r-'+i+'-c')+'><span aria-hidden="true">cL</span></div>'+
       '<button class="ibtn quiet" data-a="delLine" data-v="'+i+'" aria-label="Supprimer l’ingrédient '+(i+1)+'">'+ic('x')+'</button></div>';
   }).join('');
   return '<datalist id="prods">'+knownProducts().map(function(p){return '<option value="'+esc(p)+'">'}).join('')+'</datalist>'+
-    '<div class="card"><label class="f" for="f-nom">Nom du prémix</label><input class="in" id="f-nom" data-f="nom" value="'+esc(d.nom)+'" placeholder="ex. Mojito batch" autocomplete="off">'+
-    '<label class="f" id="l-cont">Bouteille utilisée</label><div class="seg" role="group" aria-labelledby="l-cont">'+seg+'</div></div>'+
-    '<div class="card"><h2>Recette pour une bouteille de&nbsp;'+d.contenant+'&nbsp;cL</h2>'+(lines?'<div class="rhead" aria-hidden="true"><span>Produit</span><span>cL</span><span></span></div>'+lines:'<p class="note">Aucun ingrédient.</p>')+
+    '<div class="card"><label class="f" for="f-nom">Nom du prémix</label><input class="in" id="f-nom" data-f="nom" value="'+esc(d.nom)+'" placeholder="ex. Mojito batch" autocomplete="off"'+inv('f-nom')+'>'+
+    '<label class="f" id="l-cont">Bouteille utilisée</label><div class="seg" role="group" aria-labelledby="l-cont">'+seg+'</div>'+
+    '<label class="f" id="l-zone">Zone de rangement</label><div class="seg wrap" role="group" aria-labelledby="l-zone">'+zseg+'</div></div>'+
+    '<div class="card"><h2>Recette pour une bouteille de&nbsp;'+d.contenant+'&nbsp;cL</h2>'+(lines?'<div class="rhead"><span id="h-prod">Produit</span><span id="h-qte">Quantité</span><span></span></div>'+lines:'<p class="note">Aucun ingrédient.</p>')+
     '<button class="btn" data-a="addLine">'+ic('plus')+'Ingrédient</button><div id="chk" aria-live="polite">'+checkHtml()+'</div></div>'+
+    '<div id="err" role="alert">'+(V.err?'<div class="check err">'+ic('alert')+'<span>'+esc(V.err)+'</span></div>':'')+'</div>'+
     '<button class="btn primary" data-a="saveP">Enregistrer</button>'+
     (V.editId?'<button class="btn" data-a="retire">Retirer de la carte (vers Anciens prémix)</button>':'')+
     '<button class="btn ghost" data-a="back">Annuler</button>';
 }
 function checkHtml(){
   var d=V.draft, tot=d.recette.reduce(function(a,l){return a+num(l.cl)},0), vb=d.contenant;
-  if(tot>vb+0.001) return '<div class="check err">'+ic('alert')+'<span><b>'+fmt(tot)+' / '+vb+' cL</b><br>La recette dépasse la bouteille de '+fmt(tot-vb)+' cL.</span></div>';
-  if(Math.abs(tot-vb)<0.001) return '<div class="check ok">'+ic('check')+'<span><b>'+fmt(tot)+' / '+vb+' cL</b><br>Bouteille complète.</span></div>';
-  return '<div class="check info">'+ic('info')+'<span><b>'+fmt(tot)+' / '+vb+' cL</b><br>Il reste '+fmt(vb-tot)+' cL non renseignés.</span></div>';
+  if(tot>vb+0.001) return '<div class="check err">'+ic('alert')+'<span><b>'+fmt(tot)+' / '+vb+'\u00a0cL</b><br>La recette dépasse la bouteille de '+fmt(tot-vb)+'\u00a0cL.</span></div>';
+  if(Math.abs(tot-vb)<0.001) return '<div class="check ok">'+ic('check')+'<span><b>'+fmt(tot)+' / '+vb+'\u00a0cL</b><br>Bouteille complète.</span></div>';
+  return '<div class="check info">'+ic('info')+'<span><b>'+fmt(tot)+' / '+vb+'\u00a0cL</b><br>Il reste '+fmt(vb-tot)+'\u00a0cL non renseignés.</span></div>';
 }
 
 /* ----- Anciens prémix ----- */
@@ -530,16 +611,25 @@ function vAnciens(){
   if(!S.anciens.length) return '<div class="card empty">'+ic('bottle').replace('class="i"','class="i glyph"')+'<div class="t1">Aucun ancien prémix</div><p>Un prémix retiré de la carte arrive ici avec sa recette.</p></div>';
   return '<p class="muted small lead">Remettez un prémix sur la carte active, ou supprimez-le pour de bon.</p><div class="card"><ul class="list">'+S.anciens.map(function(p){
     var n=(p.recette||[]).length;
-    return '<li style="flex-wrap:wrap"><div class="grow" style="flex-basis:100%"><div class="t">'+esc(p.nom)+'</div><div class="sub">'+p.contenant+' cL · '+plural(n,'ingrédient')+(p.origine?' · '+esc(p.origine):'')+'</div></div>'+
+    return '<li style="flex-wrap:wrap"><div class="grow" style="flex-basis:100%"><div class="t">'+esc(p.nom)+'</div><div class="sub">'+p.contenant+'\u00a0cL · '+plural(n,'ingrédient')+(p.origine?' · '+esc(p.origine):'')+'</div></div>'+
       '<div class="pair" style="width:100%"><button class="ibtn txt" style="flex:1" data-a="remettre" data-v="'+p.id+'">Remettre sur la carte</button>'+
       '<button class="ibtn txt danger" data-a="purge" data-v="'+p.id+'">Supprimer</button></div></li>';
   }).join('')+'</ul></div>';
 }
 
 /* ----- Export et sauvegarde ----- */
+/* « Dernière sauvegarde : jamais / le 2 décembre à 10 h 30 (il y a N jours) », en avertissement si jamais ou au-delà de 14 jours */
+function sauvegardeEtat(){
+  var lb=S.lastBackup, jours=lb?Math.floor((Date.now()-new Date(lb))/864e5):null, data=S.premix.length||S.clotures.length;
+  var alerte=data&&(lb==null||jours>14);
+  return '<div class="'+(alerte?'warn-t':'muted')+'" style="font-weight:600;margin-bottom:6px">Dernière sauvegarde : '+(lb?'le '+esc(dateLong(lb))+(jours>0?' (il y a '+jours+'\u00a0jour'+(jours>1?'s':'')+')':''):'jamais')+'</div>';
+}
 function vSettings(){
-  return '<div class="card"><h2>Dernier inventaire</h2>'+(S.dernier?'<div class="muted">'+esc(dateFr(S.dernier.closLe))+' · '+esc(S.dernier.carte)+'</div><button class="btn primary" data-a="csv">'+ic('file')+'Exporter le CSV</button>':'<div class="muted">Aucun inventaire clôturé.</div>')+'</div>'+
-    '<div class="card"><h2>Sauvegarde</h2><p class="muted small" style="margin:0">Vos données sont seulement sur ce téléphone. Enregistrez une sauvegarde de temps en temps (Fichiers, Drive, e-mail…).</p>'+
+  var h='<div class="card"'+(S.clotures.length?' style="padding-bottom:0"':'')+'><h2>Inventaires clôturés</h2>';
+  if(S.clotures.length) h+='<p class="muted small" style="margin:0">Les 24 derniers sont gardés. Touchez une date pour voir l’inventaire et exporter son CSV.</p>'+histList(24);
+  else h+='<div class="muted">Aucun inventaire clôturé pour l’instant.</div><button class="btn" data-a="tab" data-v="inv">Aller à l’inventaire</button>';
+  return h+'</div>'+
+    '<div class="card"><h2>Sauvegarde</h2>'+sauvegardeEtat()+'<p class="muted small" style="margin:0">Vos données sont seulement sur ce téléphone. Enregistrez une sauvegarde de temps en temps (Fichiers, Drive, e-mail…).</p>'+
     '<button class="btn" data-a="backup">'+ic('save')+'Enregistrer une sauvegarde</button>'+
     '<button class="btn" data-a="restore">'+ic('restore')+'Restaurer une sauvegarde</button><input type="file" id="fileIn" accept=".json,application/json" hidden></div>'+
     '<p class="foot">Comptage prémix · MVP 1.0 · fonctionne hors ligne</p>';
@@ -569,13 +659,14 @@ function modal(title, text, buttons){
     m.addEventListener('click',function(e){
       var b=e.target.closest('[data-i]'); if(b){close();res(buttons[+b.dataset.i].v)} else if(e.target===m){close();res(null)}
     });
-    var first=m.querySelector('[data-i]'); if(first) first.focus({preventScroll:true});
+    /* Focus sur le choix sans effet (Annuler, Pas encore, Continuer) quand il existe */
+    var safe=buttons.findIndex(function(b){return !b.v}), bs=m.querySelectorAll('[data-i]'), first=bs[safe<0?0:safe]; if(first) first.focus({preventScroll:true});
   });
 }
-function askText(title, value, label){
+function askText(title, value, label, mode){
   return new Promise(function(res){
     var m=document.createElement('div'); m.className='modal';
-    m.innerHTML='<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mTitle"><h3 id="mTitle">'+esc(title)+'</h3>'+(label?'<label class="f" for="askIn">'+esc(label)+'</label>':'')+'<input class="in" id="askIn" value="'+esc(value||'')+'"'+(label?'':' aria-labelledby="mTitle"')+' autocomplete="off"><button class="btn primary" data-k="ok">Valider</button><button class="btn ghost" data-k="no">Annuler</button></div>';
+    m.innerHTML='<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mTitle"><h3 id="mTitle">'+esc(title)+'</h3>'+(label?'<label class="f" for="askIn">'+esc(label)+'</label>':'')+'<input class="in" id="askIn"'+(mode?' inputmode="'+mode+'"':'')+' value="'+esc(value||'')+'"'+(label?'':' aria-labelledby="mTitle"')+' autocomplete="off"><button class="btn primary" data-k="ok">Valider</button><button class="btn ghost" data-k="no">Annuler</button></div>';
     var close=sheet(m,function(){res(null)});
     var inp=m.querySelector('#askIn'); setTimeout(function(){inp.focus();inp.select()},50);
     function done(v){close();res(v)}
@@ -583,7 +674,12 @@ function askText(title, value, label){
     inp.addEventListener('keydown',function(e){if(e.key==='Enter')done(inp.value)});
   });
 }
-function toast(t){var d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove()},2200)}
+/* Le texte est lu par la zone d'annonce persistante ; le toast lui-même est visuel */
+function toast(t){var d=document.createElement('div');d.className='toast';d.setAttribute('aria-hidden','true');d.textContent=t;
+  /* En comptage : juste au-dessus de Précédent / Suivant, où qu'ils soient à l'écran */
+  var nb=document.body.classList.contains('counting')&&app.querySelector('.navbar');
+  if(nb) d.style.bottom=Math.max(8,innerHeight-nb.getBoundingClientRect().top+8)+'px';
+  document.body.appendChild(d);announce(t);setTimeout(function(){d.remove()},3200)}
 
 /* ---------- Export fichiers ---------- */
 function csvOf(d){
@@ -596,7 +692,7 @@ function csvOf(d){
   d.produits.forEach(function(p){L.push([q(p.produit),fmtCsv(p.cl)].join(';'))});
   L.push('');
   L.push('Prémix;Bouteille (cL);Pleines;Entamée;Volume (cL);Compté');
-  d.lignes.forEach(function(l){L.push([q(l.nom),l.contenant,l.pleins,'0,'+l.dixiemes,fmtCsv(l.volume),l.compte?'Oui':'Non'].join(';'))});
+  d.lignes.forEach(function(l){L.push([q(l.nom),l.contenant,l.pleins,'0,'+(l.dixiemes||0),fmtCsv(l.volume),l.compte?'Oui':'Non'].join(';'))});
   return '﻿'+L.join('\r\n')+'\r\n';
 }
 function giveFile(name, text, type){
@@ -625,7 +721,8 @@ function setDraftField(path,val){
 }
 app.addEventListener('input',function(e){
   var f=e.target.dataset.f; if(!f||!V.draft) return;
-  setDraftField(f,e.target.value);
+  setDraftField(f,e.target.value); V.dirty=true;
+  if(V.err){V.err=null;V.errId=null;var er=document.getElementById('err'); if(er) er.innerHTML=''; [].forEach.call(app.querySelectorAll('[aria-invalid]'),function(x){x.removeAttribute('aria-invalid');x.removeAttribute('aria-describedby')});}
   var c=document.getElementById('chk'); if(c) c.innerHTML=checkHtml();
 });
 
@@ -651,10 +748,18 @@ app.addEventListener('click',function(e){
 
 app.addEventListener('keydown',function(e){
   var hd=e.target.closest&&e.target.closest('.handle');
+  /* Flèches haut et bas sur la poignée : on échange avec le prémix voisin de la même zone */
   if(hd&&(e.key==='ArrowUp'||e.key==='ArrowDown')){
-    e.preventDefault(); var i=+hd.dataset.i, j=e.key==='ArrowUp'?i-1:i+1;
-    actions[e.key==='ArrowUp'?'up':'down'](i);
-    var nh=document.querySelector('.handle[data-i="'+j+'"]'); if(nh) nh.focus(); return;
+    e.preventDefault();
+    var i=+hd.dataset.i, z=S.premix[i].zone, j=-1, k;
+    if(e.key==='ArrowUp'){for(k=i-1;k>=0;k--) if(S.premix[k].zone===z){j=k;break;}}
+    else {for(k=i+1;k<S.premix.length;k++) if(S.premix[k].zone===z){j=k;break;}}
+    if(j<0) return;
+    var t=S.premix[i]; S.premix[i]=S.premix[j]; S.premix[j]=t; save(); render();
+    var nh=document.querySelector('.handle[data-i="'+j+'"]'); if(nh) nh.focus();
+    var pos=S.premix.filter(function(p){return p.zone===z}).indexOf(t);
+    announce(t.nom+' : position '+(pos+1)+' dans la zone '+z);
+    return;
   }
   if(e.key!=='Enter'&&e.key!==' ') return;
   var el=e.target; if(el.tagName==='BUTTON'||!el.matches('[role=button][data-a]')) return;
@@ -662,12 +767,9 @@ app.addEventListener('keydown',function(e){
 });
 
 var actions={
-  tab:function(v){V.tab=v;V.screen=(v==='inv'&&S.inventaire&&V.screen==='count')?'count':'home';V.draft=null;render();window.scrollTo(0,0)},
-  back:function(){
-    if(V.tab==='inv'){V.screen=(V.screen==='count'&&S.inventaire)?'home':(V.screen==='recap'?'home':'home');}
-    else V.screen='home';
-    V.draft=null;render();
-  },
+  tab:function(v){leaveEdit(function(){V.tab=v;V.screen=(v==='inv'&&S.inventaire&&V.screen==='count')?'count':'home';V.draft=null;V.err=null;V.errId=null;render();window.scrollTo(0,0)})},
+  /* Retour : accueil de l'onglet d'origine (Zones s'ouvre depuis Inventaire ou Prémix) */
+  back:function(){leaveEdit(function(){V.screen='home';V.draft=null;V.err=null;V.errId=null;render();window.scrollTo(0,0)})},
   start:function(){
     S.inventaire={id:uid(),ouvertLe:new Date().toISOString(),comptages:{}}; save();
     V.idx=0; V.screen=S.premix.length?'count':'recap'; render(); window.scrollTo(0,0);
@@ -678,24 +780,33 @@ var actions={
   },
   recap:function(){V.screen='recap';render();window.scrollTo(0,0)},
   goto:function(v){V.idx=+v;V.screen='count';render();window.scrollTo(0,0)},
-  plus:function(){var c=curCount();c.pleins++;save();render()},
-  minus:function(){var c=curCount();c.pleins=Math.max(0,c.pleins-1);save();render()},
+  plus:function(){var c=curCount();c.pleins++;save();render();announceCount()},
+  minus:function(){var c=curCount();c.pleins=Math.max(0,c.pleins-1);save();render();announceCount()},
+  /* Saisie directe : clavier numérique, entier seulement ; sinon message et ancienne valeur gardée */
   typePleins:function(){
-    var c=curCount(); askText('Bouteilles pleines',String(c.pleins)).then(function(t){ if(t==null){save();render();return;} c.pleins=Math.max(0,Math.floor(num(t))); save(); render(); });
+    var p=countList()[V.idx], c0=S.inventaire.comptages[p.id];
+    askText('Bouteilles pleines',String(c0?c0.pleins:0),'Nombre de bouteilles pleines','numeric').then(function(t){
+      if(t==null) return;
+      if(!/^\s*\d+\s*$/.test(t)){toast('Entrez un nombre entier de bouteilles.');return;}
+      var c=curCount(); c.pleins=parseInt(t,10); save(); render(); announceCount();
+    });
   },
-  tenth:function(v){var c=curCount();c.dixiemes=+v;save();render()},
+  tenth:function(v){var c=curCount();c.dixiemes=+v;save();render();announceCount()},
+  /* Passer un prémix ne le compte pas : il reste « à compter » (0 se saisit en touchant « 0 ») */
   next:function(){
-    curCount(); save();
-    if(V.idx<S.premix.length-1){V.idx++;V.screen='count';} else V.screen='recap';
+    if(V.idx<countList().length-1){V.idx++;V.screen='count';} else V.screen='recap';
     render(); window.scrollTo(0,0);
   },
   prev:function(){if(V.idx>0)V.idx--;render();window.scrollTo(0,0)},
   close:function(){
-    modal('Clôturer l’inventaire ?','Les comptages seront figés et le CSV sera prêt à exporter.',[{label:'Clôturer',v:1,cls:'primary'},{label:'Pas encore',v:0,cls:'ghost'}]).then(function(ok){
+    var r=calc(countList(),S.inventaire.comptages), non=r.lignes.filter(function(l){return !l.compte}).length;
+    var txt=(non?'<b>'+non+' prémix non compté'+(non>1?'s seront comptés':' sera compté')+' à 0.</b> ':'')+'Les comptages seront figés et le CSV sera prêt à exporter.'+
+      (S.clotures.length?' L’inventaire du '+esc(dateLong(S.clotures[0].closLe))+' reste dans l’historique.':'');
+    modal('Clôturer l’inventaire ?',txt,[{label:non?'Clôturer quand même':'Clôturer',v:1,cls:'primary'},{label:'Pas encore',v:0,cls:'ghost'}]).then(function(ok){
       if(!ok) return;
-      var r=calc(countList(),S.inventaire.comptages);
-      S.dernier={ouvertLe:S.inventaire.ouvertLe, closLe:new Date().toISOString(), carte:S.carte.nom, lignes:r.lignes, produits:r.produits};
-      S.inventaire=null; save(); V.screen='done'; render(); window.scrollTo(0,0);
+      S.clotures.unshift({ouvertLe:S.inventaire.ouvertLe, closLe:new Date().toISOString(), carte:S.carte.nom, lignes:r.lignes, produits:r.produits});
+      if(S.clotures.length>24) S.clotures.length=24;
+      S.inventaire=null; save(); V.doneIdx=0; V.screen='done'; render(); window.scrollTo(0,0); announce('Inventaire clôturé');
     });
   },
   cancelInv:function(){
@@ -703,7 +814,7 @@ var actions={
       if(!ok) return; S.inventaire=null; save(); V.screen='home'; render();
     });
   },
-  showDone:function(){V.screen='done';render()},
+  showDone:function(v){V.doneIdx=+v||0;V.screen='done';render();window.scrollTo(0,0)},
   zones:function(){V.screen='zones';V.zdel=-1;render();window.scrollTo(0,0)},
   zUp:function(v){v=+v;if(v>0){var t=S.zones[v];S.zones[v]=S.zones[v-1];S.zones[v-1]=t;V.zdel=-1;save();render()}},
   zDown:function(v){v=+v;if(v<S.zones.length-1){var t=S.zones[v];S.zones[v]=S.zones[v+1];S.zones[v+1]=t;V.zdel=-1;save();render()}},
@@ -717,7 +828,7 @@ var actions={
     if(!t||!t.trim()) return; if(zoneTaken(t,-1)){toast('Cette zone existe déjà.');return;}
     S.zones.push(t.trim()); save(); render();
   })},
-  csv:function(){ if(!S.dernier) return; giveFile('inventaire-premix_'+stamp(S.dernier.closLe)+'.csv',csvOf(S.dernier),'text/csv;charset=utf-8'); },
+  csv:function(v){ var d=S.clotures[+v||0]; if(!d) return; giveFile('inventaire-premix_'+stamp(d.closLe)+'.csv',csvOf(d),'text/csv;charset=utf-8'); },
 
   renameCarte:function(){askText('Nom de la carte',S.carte.nom).then(function(t){if(t&&t.trim()){S.carte.nom=t.trim();save();render()}})},
   newCarte:function(){
@@ -734,28 +845,31 @@ var actions={
       });
     });
   },
-  add:function(){V.editId=null;V.draft={nom:'',contenant:75,recette:[{produit:'',cl:''}]};V.screen='edit';render();window.scrollTo(0,0)},
+  add:function(){V.editId=null;V.dirty=false;V.err=null;V.errId=null;V.draft={nom:'',contenant:75,zone:S.zones[0],recette:[{produit:'',cl:''}]};V.screen='edit';render();window.scrollTo(0,0)},
   edit:function(id){
     var p=S.premix.find(function(x){return x.id===id}); if(!p) return;
-    V.editId=id; V.draft=JSON.parse(JSON.stringify(p));
+    V.editId=id; V.draft=JSON.parse(JSON.stringify(p)); V.dirty=false; V.err=null; V.errId=null;
     V.draft.recette.forEach(function(l){l.cl=String(l.cl).replace('.',',')});
     V.screen='edit'; render(); window.scrollTo(0,0);
   },
-  cont:function(v){V.draft.contenant=+v;render()},
-  addLine:function(){V.draft.recette.push({produit:'',cl:''});render()},
-  delLine:function(v){V.draft.recette.splice(+v,1);render()},
+  cont:function(v){V.draft.contenant=+v;V.dirty=true;render()},
+  zoneP:function(v){V.draft.zone=S.zones[+v];V.dirty=true;render()},
+  addLine:function(){V.draft.recette.push({produit:'',cl:''});V.dirty=true;render();var n=document.getElementById('r-'+(V.draft.recette.length-1)+'-p'); if(n) n.focus();},
+  delLine:function(v){V.draft.recette.splice(+v,1);V.dirty=true;render()},
+  /* Erreurs affichées sous le formulaire (role="alert"), focus sur le champ fautif */
   saveP:function(){
     var d=V.draft, nom=(d.nom||'').trim(), vb=d.contenant;
-    if(!nom){toast('Donnez un nom au prémix.');return;}
-    var rec=d.recette.filter(function(l){return (l.produit||'').trim()||num(l.cl)}).map(function(l){return {produit:(l.produit||'').trim(),cl:num(l.cl)}});
-    if(rec.some(function(l){return !l.produit})){toast('Chaque ingrédient a besoin d’un nom.');return;}
-    if(rec.some(function(l){return !(l.cl>0)})){toast('Chaque ingrédient a besoin d’une quantité en cL.');return;}
-    var tot=rec.reduce(function(a,l){return a+l.cl},0);
-    if(tot>vb+0.001){toast('La recette dépasse la bouteille de '+vb+' cL.');return;}
-    var z=(V.editId&&S.zones.indexOf(d.zone)>=0)?d.zone:S.zones[0];
+    function fail(msg,id){V.err=msg;V.errId=id;render();var el=id&&document.getElementById(id); if(el) el.focus();}
+    var rows=d.recette.map(function(l,i){return {i:i,produit:(l.produit||'').trim(),cl:num(l.cl),vide:!String(l.cl==null?'':l.cl).trim()}}).filter(function(r){return r.produit||!r.vide});
+    if(!nom) return fail('Donnez un nom au prémix.','f-nom');
+    var b=rows.find(function(r){return !r.produit}); if(b) return fail('Ingrédient '+(b.i+1)+' : il manque le nom du produit.','r-'+b.i+'-p');
+    b=rows.find(function(r){return !(r.cl>0)}); if(b) return fail('Ingrédient '+(b.i+1)+' : indiquez une quantité en cL.','r-'+b.i+'-c');
+    var rec=rows.map(function(r){return {produit:r.produit,cl:r.cl}}), tot=rec.reduce(function(a,l){return a+l.cl},0);
+    if(tot>vb+0.001) return fail('La recette dépasse la bouteille de '+fmt(tot-vb)+' cL : réduisez une quantité.',null);
+    var z=S.zones.indexOf(d.zone)>=0?d.zone:S.zones[0];
     var obj={id:V.editId||uid(),nom:nom,contenant:d.contenant,zone:z,recette:rec};
     if(V.editId){var i=S.premix.findIndex(function(x){return x.id===V.editId}); S.premix[i]=obj;} else S.premix.push(obj);
-    save(); V.draft=null; V.screen='home'; render(); toast('Prémix enregistré');
+    save(); V.draft=null; V.dirty=false; V.err=null; V.errId=null; V.screen='home'; render(); toast('Prémix enregistré');
   },
   retire:function(){
     modal('Retirer « '+V.draft.nom+' » de la carte ?','Il sera gardé avec sa recette dans Anciens prémix.',[{label:'Retirer',v:1,cls:'primary'},{label:'Annuler',v:0,cls:'ghost'}]).then(function(ok){
@@ -780,7 +894,7 @@ var actions={
     });
   },
 
-  backup:function(){giveFile('sauvegarde-premix_'+stamp(new Date().toISOString())+'.json',JSON.stringify(S,null,1),'application/json')},
+  backup:function(){S.lastBackup=new Date().toISOString(); save(); render(); giveFile('sauvegarde-premix_'+stamp(new Date().toISOString())+'.json',JSON.stringify(S,null,1),'application/json')},
   restore:function(){
     var fi=document.getElementById('fileIn');
     fi.onchange=function(){
@@ -795,8 +909,7 @@ var actions={
       fi.value='';
     };
     fi.click();
-  },
-  theme:function(v){S.theme=v;save();render()}
+  }
 };
 
 
@@ -821,8 +934,14 @@ var actions={
       var sh=(st.from<i&&i<=to)?-st.h:(to<=i&&i<st.from)?st.h:0; x.style.transform=sh?'translateY('+sh+'px)':''; });
   });
   function end(){
-    if(!st) return; var f=st.from,t=st.to; st=null;
-    if(f!==t){ var m=S.premix.splice(f,1)[0]; S.premix.splice(t,0,m); save(); }
+    if(!st) return; var f=st.from,t=st.to,items=st.items; st=null;
+    if(f!==t){
+      /* On réordonne seulement les prémix de cette zone, à leurs places dans la liste complète */
+      var slots=items.map(function(x){return +x.dataset.i}), objs=slots.map(function(k){return S.premix[k]});
+      var m=objs.splice(f,1)[0]; objs.splice(t,0,m);
+      slots.forEach(function(k,n){S.premix[k]=objs[n]}); save();
+      var pos=objs.indexOf(m); announce(m.nom+' : position '+(pos+1)+' dans la zone '+m.zone);
+    }
     render();
   }
   app.addEventListener('pointerup',end); app.addEventListener('pointercancel',end);
