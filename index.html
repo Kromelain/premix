@@ -261,27 +261,39 @@ table.t th{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:va
 /* ---------- Stockage local (IndexedDB, repli localStorage) ---------- */
 var DBN='premix-mvp', ST='kv', KEY='state', DBP=null;
 /* Une seule connexion, réutilisée à chaque sauvegarde */
-function openDb(){if(DBP)return DBP;return DBP=new Promise(function(res,rej){
+/* Si le système coupe la connexion (iOS), on l'oublie pour en rouvrir une au prochain accès */
+function openDb(){if(DBP)return DBP;var p=DBP=new Promise(function(res,rej){
   if(!window.indexedDB) return rej(new Error('no idb'));
   var r=indexedDB.open(DBN,1);
   r.onupgradeneeded=function(){r.result.createObjectStore(ST)};
-  r.onsuccess=function(){res(r.result)}; r.onerror=function(){rej(r.error)};
-});}
-function idbGet(){return openDb().then(function(db){return new Promise(function(res,rej){
+  r.onsuccess=function(){var db=r.result;
+    db.onclose=function(){if(DBP===p)DBP=null};
+    db.onversionchange=function(){db.close();if(DBP===p)DBP=null};
+    res(db)};
+  r.onerror=function(){rej(r.error)};
+});p.catch(function(){if(DBP===p)DBP=null});return p;}
+/* Une opération qui échoue (connexion fermée, transaction annulée) est retentée une fois sur une nouvelle connexion */
+function idbRun(fn,again){return openDb().then(fn).catch(function(e){DBP=null; if(again&&!again()) return; return openDb().then(fn);});}
+function idbGet(){return idbRun(function(db){return new Promise(function(res,rej){
   var q=db.transaction(ST).objectStore(ST).get(KEY); q.onsuccess=function(){res(q.result)}; q.onerror=function(){rej(q.error)};});});}
-function idbPut(v){return openDb().then(function(db){return new Promise(function(res,rej){
-  var t=db.transaction(ST,'readwrite'); t.objectStore(ST).put(v,KEY); t.oncomplete=function(){res()}; t.onerror=function(){rej(t.error)};});});}
+var SEQ=0;
+function idbPut(v){var n=++SEQ;return idbRun(function(db){return new Promise(function(res,rej){
+  var t=db.transaction(ST,'readwrite'); t.objectStore(ST).put(v,KEY); t.oncomplete=function(){res()}; t.onerror=function(){rej(t.error)}; t.onabort=function(){rej(t.error||new Error('abort'))};});},
+  function(){return n===SEQ});} /* pas de nouvelle tentative si une sauvegarde plus récente est partie entre-temps */
 
 function fresh(){return {v:1, carte:{nom:'Carte actuelle', depuis:today()}, zones:['Bar','Frigo','Réserve'], premix:[], anciens:[], inventaire:null, clotures:[]};}
 var S=fresh();
 function save(){
+  S.savedAt=new Date().toISOString();
   var snap=JSON.parse(JSON.stringify(S));
   idbPut(snap).catch(function(){});
   try{localStorage.setItem('premix-state',JSON.stringify(snap))}catch(e){}
 }
 function load(){
   return idbGet().catch(function(){return null}).then(function(v){
-    if(!v){try{v=JSON.parse(localStorage.getItem('premix-state'))}catch(e){v=null}}
+    /* On garde le plus récent des deux (IndexedDB a pu rester périmé si ses écritures ont échoué) */
+    var l=null; try{l=JSON.parse(localStorage.getItem('premix-state'))}catch(e){l=null}
+    if(!v || (l && l.v===1 && (l.savedAt||'')>(v.savedAt||''))) v=l;
     if(v&&v.v===1) S=migrate(Object.assign(fresh(),v));
   });
 }
@@ -294,6 +306,9 @@ function migrate(st){
   delete st.dernier; delete st.theme;
   if(!Array.isArray(st.zones)||!st.zones.length) st.zones=['Bar','Frigo','Réserve'];
   st.premix.forEach(function(p){ if(st.zones.indexOf(p.zone)<0) p.zone=st.zones[0]; });
+  /* Contenant toujours numérique (il est injecté dans le HTML) */
+  st.premix.concat(st.anciens).forEach(function(p){p.contenant=+p.contenant||0});
+  st.clotures.forEach(function(d){(d.lignes||[]).forEach(function(l){l.contenant=+l.contenant||0})});
   st.premix.concat(st.anciens).forEach(function(p){
     if(p.volumeBatch){ var k=p.contenant/p.volumeBatch; (p.recette||[]).forEach(function(l){l.cl=r1(l.cl*k)}); delete p.volumeBatch; }
     (p.recette||[]).forEach(function(l){delete l.alcool});
@@ -323,7 +338,7 @@ function dateLong(iso){var d=new Date(iso), y=d.getFullYear()!==new Date().getFu
 /* dixiemes null = entamée pas encore saisie, comptée à 0 */
 function volume(p,c){ if(!c) return 0; return p.contenant*(c.pleins*10+(c.dixiemes||0))/10; }
 /* « 3,4 bouteilles de 75 cL » : une seule écriture partout */
-function formule(pleins,dix,cont){var b=pleins+(dix||0)/10; return fmt(b)+'\u00a0bouteille'+(b>1?'s':'')+' de '+cont+'\u00a0cL';}
+function formule(pleins,dix,cont){var b=pleins+(dix||0)/10; return fmt(b)+'\u00a0bouteille'+(b>1?'s':'')+' de '+(+cont||0)+'\u00a0cL';}
 function detailLigne(l){return l.compte? formule(l.pleins,l.dixiemes,l.contenant)+(l.dixiemes==null?' · <span class="warn-t">entamée non saisie</span>':'') : 'Non compté';}
 
 /* Calcul d'un inventaire : lignes par prémix + totaux par produit de base */
@@ -417,7 +432,10 @@ function render(){
     '<nav class="tabs" aria-label="Sections">'+
       tabBtn('inv','Inventaire')+tabBtn('premix','Prémix')+tabBtn('set','Historique')+
     '</nav>';
-  if(key){var n=app.querySelector(key); if(n&&!n.disabled) n.focus({preventScroll:true});}
+  if(key){var n=app.querySelector(key);
+    /* Contrôle devenu désactivé : focus sur le voisin utile plutôt que perdu */
+    if(n&&n.disabled){var alt={minus:'[data-a="plus"]',prev:'[data-a="next"]'}[n.dataset.a]; n=alt&&app.querySelector(alt);}
+    if(n&&!n.disabled) n.focus({preventScroll:true});}
 }
 function tabBtn(k,l){return '<button data-a="tab" data-v="'+k+'"'+(V.tab===k?' aria-current="page"':'')+'>'+ic(k)+l+'</button>'}
 
@@ -483,7 +501,7 @@ function vCount(){
   var last=V.idx===list.length-1;
   var detail=counted? formule(c.pleins,c.dixiemes,p.contenant)+(c.dixiemes==null?'<br><span class="warn-t">Entamée non saisie</span>':'') : 'Non compté : touchez 0 si vide';
   return '<div class="progress"><div class="bar" role="progressbar" aria-label="Progression" aria-valuemin="1" aria-valuemax="'+list.length+'" aria-valuenow="'+(V.idx+1)+'"><i style="width:'+Math.round((V.idx+1)/list.length*100)+'%"></i></div><div class="n">Prémix '+(V.idx+1)+' sur '+list.length+' · '+done+' compté'+(done>1?'s':'')+'</div></div>'+
-    '<div class="count-head"><div class="count-meta">'+(newZone?'<span class="zone-new">'+esc(p.zone)+', nouvelle zone</span>':esc(p.zone))+' · bouteille '+p.contenant+'\u00a0cL</div>'+(counted?'<span class="pill ok">Compté</span>':'<span class="pill warn open">À compter</span>')+'</div>'+
+    '<div class="count-head"><div class="count-meta">'+(newZone?'<span class="zone-new">'+esc(p.zone)+', nouvelle zone</span>':esc(p.zone))+' · bouteille '+(+p.contenant||0)+'\u00a0cL</div>'+(counted?'<span class="pill ok">Compté</span>':'<span class="pill warn open">À compter</span>')+'</div>'+
     '<div class="count-name">'+esc(p.nom)+'</div>'+
     '<div class="total">'+bottleSvg(c.dixiemes||0)+'<div><div class="big">'+fmt(v)+'<small>cL</small></div><div class="calc">'+detail+'</div></div></div>'+
     '<div class="card" style="border-top:0;padding-bottom:4px"><p class="eyebrow">Bouteilles pleines</p>'+
@@ -562,7 +580,7 @@ function vPremixHome(){
       if(!items.length){h+='<p class="note" style="margin:0 0 16px">Aucun prémix dans cette zone.</p></div>';return;}
       h+='<ul class="list plist" data-zone="'+esc(z)+'">'+items.map(function(it){
         var p=it[0], i=it[1], tot=recetteTotal(p), n=(p.recette||[]).length, bad=tot>p.contenant+0.001 || !n;
-        return '<li data-i="'+i+'"><div class="grow tap" data-a="edit" data-v="'+p.id+'" role="button" tabindex="0"><div class="t">'+esc(p.nom)+'</div><div class="sub">'+p.contenant+'\u00a0cL · '+plural(n,'ingrédient')+' · '+fmt(tot)+' / '+p.contenant+'\u00a0cL'+(bad?'</div><div class="sub flag">Recette à vérifier':'')+'</div></div>'+
+        return '<li data-i="'+i+'"><div class="grow tap" data-a="edit" data-v="'+p.id+'" role="button" tabindex="0"><div class="t">'+esc(p.nom)+'</div><div class="sub">'+(+p.contenant||0)+'\u00a0cL · '+plural(n,'ingrédient')+' · '+fmt(tot)+' / '+(+p.contenant||0)+'\u00a0cL'+(bad?'</div><div class="sub flag">Recette à vérifier':'')+'</div></div>'+
           '<span class="handle" aria-label="Déplacer '+esc(p.nom)+' dans la zone '+esc(z)+' (glisser, ou flèches haut et bas)" role="button" tabindex="0" data-i="'+i+'">'+ic('grip')+'</span></li>';
       }).join('')+'</ul></div>';
     });
@@ -592,7 +610,7 @@ function vEdit(){
     '<div class="card"><label class="f" for="f-nom">Nom du prémix</label><input class="in" id="f-nom" data-f="nom" value="'+esc(d.nom)+'" placeholder="ex. Mojito batch" autocomplete="off"'+inv('f-nom')+'>'+
     '<label class="f" id="l-cont">Bouteille utilisée</label><div class="seg" role="group" aria-labelledby="l-cont">'+seg+'</div>'+
     '<label class="f" id="l-zone">Zone de rangement</label><div class="seg wrap" role="group" aria-labelledby="l-zone">'+zseg+'</div></div>'+
-    '<div class="card"><h2>Recette pour une bouteille de&nbsp;'+d.contenant+'&nbsp;cL</h2>'+(lines?'<div class="rhead"><span id="h-prod">Produit</span><span id="h-qte">Quantité</span><span></span></div>'+lines:'<p class="note">Aucun ingrédient.</p>')+
+    '<div class="card"><h2>Recette pour une bouteille de&nbsp;'+(+d.contenant||0)+'&nbsp;cL</h2>'+(lines?'<div class="rhead"><span id="h-prod">Produit</span><span id="h-qte">Quantité</span><span></span></div>'+lines:'<p class="note">Aucun ingrédient.</p>')+
     '<button class="btn" data-a="addLine">'+ic('plus')+'Ingrédient</button><div id="chk" aria-live="polite">'+checkHtml()+'</div></div>'+
     '<div id="err" role="alert">'+(V.err?'<div class="check err">'+ic('alert')+'<span>'+esc(V.err)+'</span></div>':'')+'</div>'+
     '<button class="btn primary" data-a="saveP">Enregistrer</button>'+
@@ -611,7 +629,7 @@ function vAnciens(){
   if(!S.anciens.length) return '<div class="card empty">'+ic('bottle').replace('class="i"','class="i glyph"')+'<div class="t1">Aucun ancien prémix</div><p>Un prémix retiré de la carte arrive ici avec sa recette.</p></div>';
   return '<p class="muted small lead">Remettez un prémix sur la carte active, ou supprimez-le pour de bon.</p><div class="card"><ul class="list">'+S.anciens.map(function(p){
     var n=(p.recette||[]).length;
-    return '<li style="flex-wrap:wrap"><div class="grow" style="flex-basis:100%"><div class="t">'+esc(p.nom)+'</div><div class="sub">'+p.contenant+'\u00a0cL · '+plural(n,'ingrédient')+(p.origine?' · '+esc(p.origine):'')+'</div></div>'+
+    return '<li style="flex-wrap:wrap"><div class="grow" style="flex-basis:100%"><div class="t">'+esc(p.nom)+'</div><div class="sub">'+(+p.contenant||0)+'\u00a0cL · '+plural(n,'ingrédient')+(p.origine?' · '+esc(p.origine):'')+'</div></div>'+
       '<div class="pair" style="width:100%"><button class="ibtn txt" style="flex:1" data-a="remettre" data-v="'+p.id+'">Remettre sur la carte</button>'+
       '<button class="ibtn txt danger" data-a="purge" data-v="'+p.id+'">Supprimer</button></div></li>';
   }).join('')+'</ul></div>';
@@ -692,9 +710,10 @@ function csvOf(d){
   d.produits.forEach(function(p){L.push([q(p.produit),fmtCsv(p.cl)].join(';'))});
   L.push('');
   L.push('Prémix;Bouteille (cL);Pleines;Entamée;Volume (cL);Compté');
-  d.lignes.forEach(function(l){L.push([q(l.nom),l.contenant,l.pleins,'0,'+(l.dixiemes||0),fmtCsv(l.volume),l.compte?'Oui':'Non'].join(';'))});
+  d.lignes.forEach(function(l){L.push([q(l.nom),l.contenant,l.pleins,(l.compte&&l.dixiemes==null)?'':'0,'+(l.dixiemes||0),fmtCsv(l.volume),l.compte?'Oui':'Non'].join(';'))});
   return '﻿'+L.join('\r\n')+'\r\n';
 }
+/* Renvoie une promesse : true si le fichier a été partagé ou téléchargé, false si le partage a été annulé */
 function giveFile(name, text, type){
   var blob=new Blob([text],{type:type});
   var mobile=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
@@ -702,11 +721,12 @@ function giveFile(name, text, type){
     try{
       var f=new File([blob],name,{type:type});
       if(navigator.canShare({files:[f]})){
-        return navigator.share({files:[f],title:name}).catch(function(e){ if(e&&e.name!=='AbortError') dl(blob,name); });
+        return navigator.share({files:[f],title:name}).then(function(){return true},function(e){ if(e&&e.name==='AbortError') return false; dl(blob,name); return true; });
       }
     }catch(e){}
   }
   dl(blob,name);
+  return Promise.resolve(true);
 }
 function dl(blob,name){
   var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click();
@@ -754,7 +774,7 @@ app.addEventListener('keydown',function(e){
     var i=+hd.dataset.i, z=S.premix[i].zone, j=-1, k;
     if(e.key==='ArrowUp'){for(k=i-1;k>=0;k--) if(S.premix[k].zone===z){j=k;break;}}
     else {for(k=i+1;k<S.premix.length;k++) if(S.premix[k].zone===z){j=k;break;}}
-    if(j<0) return;
+    if(j<0){announce(S.premix[i].nom+' : déjà en '+(e.key==='ArrowUp'?'première':'dernière')+' position de la zone '+z);return;}
     var t=S.premix[i]; S.premix[i]=S.premix[j]; S.premix[j]=t; save(); render();
     var nh=document.querySelector('.handle[data-i="'+j+'"]'); if(nh) nh.focus();
     var pos=S.premix.filter(function(p){return p.zone===z}).indexOf(t);
@@ -894,7 +914,12 @@ var actions={
     });
   },
 
-  backup:function(){S.lastBackup=new Date().toISOString(); save(); render(); giveFile('sauvegarde-premix_'+stamp(new Date().toISOString())+'.json',JSON.stringify(S,null,1),'application/json')},
+  backup:function(){
+    var now=new Date().toISOString(), copie=JSON.parse(JSON.stringify(S)); copie.lastBackup=now;
+    giveFile('sauvegarde-premix_'+stamp(now)+'.json',JSON.stringify(copie,null,1),'application/json').then(function(ok){
+      if(!ok) return; S.lastBackup=now; save(); render();
+    });
+  },
   restore:function(){
     var fi=document.getElementById('fileIn');
     fi.onchange=function(){
